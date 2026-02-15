@@ -1,0 +1,240 @@
+<div class="attendance-container">
+  <!-- Header Section -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <i class="bi bi-calendar-check"></i>
+        Today's Attendance
+      </h1>
+      <p class="page-subtitle">{{ todayDate | date:'fullDate' }} • {{ currentTime }}</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline" routerLink="/attendance/today">
+        <i class="bi bi-arrow-left"></i>
+        Back to Attendance
+      </button>
+      <button class="btn btn-primary">
+        <i class="bi bi-check-all"></i>
+        Mark All Present
+      </button>
+    </div>
+  </div>
+
+  <!-- Attendance Summary -->
+  <div class="attendance-summary">
+    <div class="summary-cards">
+      <div class="summary-card total">
+        <div class="card-icon">
+          <i class="bi bi-people"></i>
+        </div>
+        <div class="card-content">
+          <div class="card-value">{{ employees.length }}</div>
+          <div class="card-label">Total Employees</div>
+        </div>
+      </div>
+      <div class="summary-card present">
+        <div class="card-icon">
+          <i class="bi bi-check-circle"></i>
+        </div>
+        <div class="card-content">
+          <div class="card-value">{{ presentCount }}</div>
+          <div class="card-label">Present</div>
+        </div>
+      </div>
+      <div class="summary-card absent">
+        <div class="card-icon">
+          <i class="bi bi-x-circle"></i>
+        </div>
+        <div class="card-content">
+          <div class="card-value">{{ absentCount }}</div>
+          <div class="card-label">Absent</div>
+        </div>
+      </div>
+      <div class="summary-card late">
+        <div class="card-icon">
+          <i class="bi bi-clock-history"></i>
+        </div>
+        <div class="card-content">
+          <div class="card-value">{{ lateCount }}</div>
+          <div class="card-label">Late Arrivals</div>
+        </div>
+      </div>
+      <div class="summary-card leave">
+        <div class="card-icon">
+          <i class="bi bi-calendar-event"></i>
+        </div>
+        <div class="card-content">
+          <div class="card-value">{{ onLeaveCount }}</div>
+          <div class="card-label">On Leave</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Attendance Controls -->
+  <div class="attendance-controls">
+    <div class="controls-left">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Search employees..." [(ngModel)]="searchTerm" (input)="filterEmployees()">
+      </div>
+      <select class="form-select department-filter" [(ngModel)]="selectedDepartment" (change)="filterEmployees()">
+        <option value="">All Departments</option>
+        <option value="Engineering">Engineering</option>
+        <option value="Sales">Sales</option>
+        <option value="Marketing">Marketing</option>
+        <option value="HR">HR</option>
+        <option value="Finance">Finance</option>
+        <option value="Design">Design</option>
+      </select>
+    </div>
+    <div class="controls-right">
+      <button class="btn btn-outline" (click)="exportAttendance()">
+        <i class="bi bi-download"></i>
+        Export
+      </button>
+      <button class="btn btn-primary" (click)="saveAttendance()">
+        <i class="bi bi-save"></i>
+        Save Attendance
+      </button>
+    </div>
+  </div>
+
+  <!-- Attendance Table -->
+  <div class="attendance-table-container">
+    <div class="table-responsive">
+      <table class="attendance-table">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Department</th>
+            <th>Designation</th>
+            <th>Check-in Time</th>
+            <th>Check-out Time</th>
+            <th>Status</th>
+            <th>Working Hours</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let employee of filteredEmployees" [class.late-row]="employee.status === 'Late'">
+            <td class="employee-info">
+              <div class="employee-avatar">
+                <img [src]="employee.image" [alt]="employee.name">
+                <div class="status-indicator" [class]="employee.attendanceStatus"></div>
+              </div>
+              <div class="employee-details">
+                <div class="employee-name">{{ employee.name }}</div>
+                <div class="employee-id">{{ employee.employeeId }}</div>
+              </div>
+            </td>
+            <td>
+              <span class="department-badge" [class]="'dept-' + employee.department.toLowerCase()">
+                {{ employee.department }}
+              </span>
+            </td>
+            <td class="designation">{{ employee.designation }}</td>
+            <td class="check-in-time">
+              <span *ngIf="employee.checkInTime" class="time-value">
+                {{ employee.checkInTime }}
+              </span>
+              <span *ngIf="!employee.checkInTime" class="time-missing">--:--</span>
+            </td>
+            <td class="check-out-time">
+              <span *ngIf="employee.checkOutTime" class="time-value">
+                {{ employee.checkOutTime }}
+              </span>
+              <span *ngIf="!employee.checkOutTime" class="time-missing">--:--</span>
+            </td>
+            <td class="attendance-status">
+              <select class="status-select" [(ngModel)]="employee.attendanceStatus" 
+                      (change)="onStatusChange(employee)" [disabled]="employee.isOnLeave">
+                <option value="Present">Present</option>
+                <option value="Absent">Absent</option>
+                <option value="Late">Late</option>
+                <option value="Half-day">Half Day</option>
+              </select>
+              <span *ngIf="employee.isOnLeave" class="leave-badge">
+                <i class="bi bi-calendar-event"></i>
+                On Leave
+              </span>
+            </td>
+            <td class="working-hours">
+              <span *ngIf="employee.workingHours" class="hours-value">
+                {{ employee.workingHours }}
+              </span>
+              <span *ngIf="!employee.workingHours" class="hours-missing">--</span>
+            </td>
+            <td class="actions">
+              <button class="btn-action check-in" 
+                      *ngIf="!employee.checkInTime && employee.attendanceStatus !== 'Absent' && !employee.isOnLeave"
+                      (click)="markCheckIn(employee)">
+                <i class="bi bi-box-arrow-in-right"></i>
+                Check In
+              </button>
+              <button class="btn-action check-out" 
+                      *ngIf="employee.checkInTime && !employee.checkOutTime && !employee.isOnLeave"
+                      (click)="markCheckOut(employee)">
+                <i class="bi bi-box-arrow-right"></i>
+                Check Out
+              </button>
+              <button class="btn-action view-details" (click)="viewEmployeeDetails(employee)">
+                <i class="bi bi-eye"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="filteredEmployees.length === 0">
+      <i class="bi bi-people"></i>
+      <h3>No employees found</h3>
+      <p>Try adjusting your search or filter criteria</p>
+    </div>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="quick-stats">
+    <h3>Attendance Overview</h3>
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-icon early">
+          <i class="bi bi-clock"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ earlyCount }}</div>
+          <div class="stat-label">Early Arrivals</div>
+        </div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon overtime">
+          <i class="bi bi-alarm"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ overtimeCount }}</div>
+          <div class="stat-label">Overtime</div>
+        </div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon remote">
+          <i class="bi bi-laptop"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ remoteCount }}</div>
+          <div class="stat-label">Working Remotely</div>
+        </div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon attendance-rate">
+          <i class="bi bi-graph-up"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ attendanceRate }}%</div>
+          <div class="stat-label">Attendance Rate</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

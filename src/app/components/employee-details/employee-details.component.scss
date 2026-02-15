@@ -1,0 +1,560 @@
+.employee-details-container {
+  padding: 2rem;
+  background: #f8f9fa;
+  min-height: 100vh;
+}
+
+// Page Header
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 2rem;
+
+  .header-content {
+    .page-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+
+      i {
+        color: #667eea;
+        font-size: 2.2rem;
+      }
+    }
+
+    .page-subtitle {
+      color: #6c757d;
+      font-size: 1.1rem;
+      margin: 0;
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 1rem;
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.75rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+
+      &.btn-outline {
+        background: white;
+        border: 2px solid #e9ecef;
+        color: #495057;
+
+        &:hover {
+          border-color: #667eea;
+          color: #667eea;
+        }
+      }
+
+      &.btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+
+        &:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+      }
+    }
+  }
+}
+
+// Employee Profile
+.employee-profile {
+  background: white;
+  border-radius: 1rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  margin-bottom: 2rem;
+  overflow: hidden;
+
+  .profile-header {
+    padding: 2rem;
+
+    .profile-main {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      margin-bottom: 1.5rem;
+
+      .profile-avatar {
+        position: relative;
+
+        .avatar-image {
+          width: 120px;
+          height: 120px;
+          border-radius: 50%;
+          object-fit: cover;
+          border: 4px solid white;
+          box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-indicator {
+          position: absolute;
+          bottom: 10px;
+          right: 10px;
+          width: 20px;
+          height: 20px;
+          border-radius: 50%;
+          border: 3px solid white;
+
+          &.active {
+            background: #28a745;
+          }
+
+          &.inactive {
+            background: #dc3545;
+          }
+
+          &.probation {
+            background: #ffc107;
+          }
+        }
+      }
+
+      .profile-info {
+        flex: 1;
+
+        .employee-name {
+          font-size: 2rem;
+          font-weight: 700;
+          color: #2c3e50;
+          margin-bottom: 0.5rem;
+        }
+
+        .employee-designation {
+          font-size: 1.3rem;
+          color: #667eea;
+          font-weight: 500;
+          margin-bottom: 1rem;
+        }
+
+        .employee-meta {
+          display: flex;
+          gap: 1rem;
+          flex-wrap: wrap;
+
+          span {
+            padding: 0.4rem 0.8rem;
+            border-radius: 1rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+          }
+
+          .employee-id {
+            background: #f8f9fa;
+            color: #495057;
+            border: 1px solid #e9ecef;
+          }
+
+          .employee-department {
+            color: white;
+
+            &.dept-engineering { background: #667eea; }
+            &.dept-sales { background: #28a745; }
+            &.dept-marketing { background: #ffc107; color: #000; }
+            &.dept-hr { background: #e83e8c; }
+            &.dept-finance { background: #17a2b8; }
+            &.dept-design { background: #6f42c1; }
+            &.dept-operations { background: #fd7e14; }
+            &.dept-support { background: #20c997; }
+          }
+
+          .employee-status {
+            color: white;
+
+            &.active { background: #28a745; }
+            &.inactive { background: #dc3545; }
+            &.probation { background: #ffc107; color: #000; }
+          }
+        }
+      }
+    }
+
+    .profile-stats {
+      display: flex;
+      gap: 2rem;
+      border-top: 1px solid #f1f3f4;
+      padding-top: 1.5rem;
+
+      .stat-item {
+        text-align: center;
+
+        .stat-value {
+          font-size: 1.5rem;
+          font-weight: 700;
+          color: #2c3e50;
+          margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+          color: #6c757d;
+          font-size: 0.9rem;
+          font-weight: 500;
+        }
+      }
+    }
+  }
+}
+
+// Details Tabs
+.details-tabs {
+  background: white;
+  border-radius: 1rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  margin-bottom: 2rem;
+  overflow: hidden;
+
+  .tab-navigation {
+    display: flex;
+    border-bottom: 1px solid #f1f3f4;
+    background: #f8f9fa;
+
+    .tab-btn {
+      flex: 1;
+      padding: 1rem 1.5rem;
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      font-weight: 500;
+      color: #6c757d;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      justify-content: center;
+      transition: all 0.3s ease;
+      cursor: pointer;
+
+      &:hover {
+        color: #495057;
+        background: rgba(102, 126, 234, 0.05);
+      }
+
+      &.active {
+        color: #667eea;
+        border-bottom-color: #667eea;
+        background: white;
+      }
+    }
+  }
+
+  .tab-content {
+    padding: 2rem;
+  }
+}
+
+// Info Cards
+.info-card {
+  margin-bottom: 1.5rem;
+  border: 1px solid #f1f3f4;
+  border-radius: 0.75rem;
+  overflow: hidden;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  .card-header {
+    background: #f8f9fa;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid #f1f3f4;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    h3 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #2c3e50;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+
+      i {
+        color: #667eea;
+      }
+    }
+
+    .btn {
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+    }
+  }
+
+  .card-body {
+    padding: 1.5rem;
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+
+      .info-item {
+        &.full-width {
+          grid-column: 1 / -1;
+        }
+
+        label {
+          display: block;
+          font-weight: 600;
+          color: #495057;
+          margin-bottom: 0.5rem;
+          font-size: 0.95rem;
+        }
+
+        .info-value {
+          color: #2c3e50;
+          font-size: 1rem;
+
+          &.dept-badge, &.status-badge {
+            display: inline-block;
+            padding: 0.4rem 0.8rem;
+            border-radius: 1rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+          }
+
+          &.dept-badge {
+            color: white;
+
+            &.dept-engineering { background: #667eea; }
+            &.dept-sales { background: #28a745; }
+            &.dept-marketing { background: #ffc107; color: #000; }
+            &.dept-hr { background: #e83e8c; }
+            &.dept-finance { background: #17a2b8; }
+            &.dept-design { background: #6f42c1; }
+            &.dept-operations { background: #fd7e14; }
+            &.dept-support { background: #20c997; }
+          }
+
+          &.status-badge {
+            color: white;
+
+            &.active { background: #28a745; }
+            &.inactive { background: #dc3545; }
+            &.probation { background: #ffc107; color: #000; }
+          }
+        }
+
+        .contact-link {
+          color: #667eea;
+          text-decoration: none;
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          transition: color 0.2s ease;
+
+          &:hover {
+            color: #764ba2;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Documents List
+.documents-list {
+  .document-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid #f1f3f4;
+    border-radius: 0.5rem;
+    margin-bottom: 0.75rem;
+    transition: all 0.2s ease;
+
+    &:hover {
+      border-color: #667eea;
+      background: #f8f9fa;
+    }
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    .document-icon {
+      width: 40px;
+      height: 40px;
+      background: #667eea;
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.2rem;
+    }
+
+    .document-info {
+      flex: 1;
+
+      .document-name {
+        font-weight: 500;
+        color: #2c3e50;
+        margin-bottom: 0.25rem;
+      }
+
+      .document-meta {
+        display: flex;
+        gap: 1rem;
+        font-size: 0.85rem;
+        color: #6c757d;
+
+        .document-type {
+          background: #f8f9fa;
+          padding: 0.2rem 0.5rem;
+          border-radius: 0.25rem;
+        }
+      }
+    }
+
+    .document-actions {
+      display: flex;
+      gap: 0.5rem;
+
+      .btn-action {
+        background: none;
+        border: none;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #6c757d;
+        transition: all 0.2s ease;
+
+        &:hover {
+          background: white;
+          color: #495057;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+      }
+    }
+  }
+}
+
+// Notes Content
+.notes-content {
+  p {
+    color: #495057;
+    line-height: 1.6;
+    margin: 0;
+  }
+}
+
+// Empty State
+.empty-state {
+  text-align: center;
+  padding: 2rem;
+  color: #6c757d;
+
+  i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    color: #dee2e6;
+  }
+
+  p {
+    margin-bottom: 1.5rem;
+  }
+}
+
+// Quick Actions
+.quick-actions {
+  background: white;
+  border-radius: 1rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  padding: 1.5rem;
+
+  h3 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 1rem;
+  }
+
+  .actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+
+    .action-btn {
+      background: #f8f9fa;
+      border: 2px solid #e9ecef;
+      border-radius: 0.75rem;
+      padding: 1rem;
+      font-weight: 500;
+      color: #495057;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      transition: all 0.3s ease;
+      cursor: pointer;
+
+      i {
+        font-size: 1.2rem;
+        color: #667eea;
+      }
+
+      &:hover {
+        border-color: #667eea;
+        background: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      }
+    }
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .employee-details-container {
+    padding: 1rem;
+  }
+
+  .page-header {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .profile-header .profile-main {
+    flex-direction: column;
+    text-align: center;
+    gap: 1rem;
+  }
+
+  .profile-stats {
+    justify-content: center;
+  }
+
+  .tab-navigation {
+    flex-direction: column;
+
+    .tab-btn {
+      justify-content: flex-start;
+    }
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .actions-grid {
+    grid-template-columns: 1fr !important;
+  }
+}

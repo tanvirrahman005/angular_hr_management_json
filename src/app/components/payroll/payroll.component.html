@@ -1,0 +1,328 @@
+<div class="payroll-container">
+  <!-- Header Section -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <i class="bi bi-cash-coin"></i>
+        Payroll Management
+      </h1>
+      <p class="page-subtitle">Manage employee salaries, process payroll, and generate payslips</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline" (click)="exportPayroll()">
+        <i class="bi bi-download"></i>
+        Export
+      </button>
+      <button class="btn btn-primary" (click)="processPayroll()">
+        <i class="bi bi-gear"></i>
+        Process Payroll
+      </button>
+    </div>
+  </div>
+
+  <!-- Payroll Overview -->
+  <div class="payroll-overview">
+    <div class="overview-cards">
+      <div class="overview-card total">
+        <div class="card-icon">
+          <i class="bi bi-people"></i>
+        </div>
+        <div class="card-content">
+          <div class="card-value">{{ employees.length}}</div>
+          <div class="card-label">Total Employees</div>
+          <div class="card-trend positive">
+            <i class="bi bi-arrow-up"></i>
+            {{ payrollStats.processedThisMonth }} processed this month
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-card salary">
+        <div class="card-icon">
+          <i class="bi bi-currency-dollar"></i>
+        </div>
+        <div class="card-content">
+          <div class="card-value">${{ totalSalary | number:'1.0-0' }}</div>
+          <div class="card-label">Total Salary</div>
+          <div class="card-trend">
+            Avg: ${{ payrollStats.avgSalary | number:'1.0-0' }}/employee
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-card pending">
+        <div class="card-icon">
+          <i class="bi bi-clock-history"></i>
+        </div>
+        <div class="card-content">
+          <div class="card-value">{{ payrollStats.pendingProcessing }}</div>
+          <div class="card-label">Pending Processing</div>
+          <div class="card-trend warning">
+            <i class="bi bi-exclamation-triangle"></i>
+            Due in {{ payrollStats.daysUntilDeadline }} days
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-card completed">
+        <div class="card-icon">
+          <i class="bi bi-check-circle"></i>
+        </div>
+        <div class="card-content">
+          <div class="card-value">{{ payrollStats.completedThisMonth }}</div>
+          <div class="card-label">Completed This Month</div>
+          <div class="card-trend">
+            {{ payrollStats.completionRate }}% completion rate
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payroll Controls -->
+  <div class="payroll-controls">
+    <div class="controls-left">
+      <div class="period-selector">
+        <label>Pay Period</label>
+        <select class="form-select" [(ngModel)]="selectedPeriod" (change)="loadPayrollData()">
+          <option value="current">Current Month (March 2024)</option>
+          <option value="previous">Previous Month (February 2024)</option>
+          <option value="custom">Custom Period</option>
+        </select>
+      </div>
+
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Search employees..." [(ngModel)]="searchTerm" (input)="filterEmployees()">
+      </div>
+
+      <select class="form-select department-filter" [(ngModel)]="selectedDepartment" (change)="filterEmployees()">
+        <option value="">All Departments</option>
+        <option value="Engineering">Engineering</option>
+        <option value="Sales">Sales</option>
+        <option value="Marketing">Marketing</option>
+        <option value="HR">HR</option>
+        <option value="Finance">Finance</option>
+      </select>
+    </div>
+
+    <div class="controls-right">
+      <button class="btn btn-outline" (click)="generateReports()">
+        <i class="bi bi-graph-up"></i>
+        Reports
+      </button>
+      <button class="btn btn-outline" (click)="manageDeductions()">
+        <i class="bi bi-receipt"></i>
+        Deductions
+      </button>
+      <button class="btn btn-primary" (click)="runPayroll()">
+        <i class="bi bi-play-circle"></i>
+        Run Payroll
+      </button>
+    </div>
+  </div>
+
+  <!-- Payroll Table -->
+  <div class="payroll-table-container">
+    <div class="table-responsive">
+      <table class="payroll-table">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Department</th>
+            <th>Basic Salary</th>
+            <th>Allowances</th>
+            <th>Deductions</th>
+            <th>Net Salary</th>
+            <th>Status</th>
+            <th>Payslip</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let employee of filteredEmployees" [class.processed]="employee.status === 'Processed'">
+            <td class="employee-info">
+              <div class="employee-avatar">
+                <img [src]="employee.image" [alt]="employee.name">
+              </div>
+              <div class="employee-details">
+                <div class="employee-name">{{ employee.name }}</div>
+                <div class="employee-id">{{ employee.id }}</div>
+              </div>
+            </td>
+            <td>
+              <span class="department-badge" [class]="'dept-' + employee.department.toLowerCase()">
+                {{ employee.department }}
+              </span>
+            </td>
+            <td class="salary-amount">
+              ${{ employee.salary | number:'1.2-2' }}
+            </td>
+            
+            <td class="allowances">
+              <div class="amount-positive">+${{ employee.allowances | number:'1.2-2' }}</div>
+              <div class="breakdown" *ngIf="employee.allowanceBreakdown">
+                <small>{{ employee.allowanceBreakdown }}</small>
+              </div>
+            </td>
+            <td class="deductions">
+              <div class="amount-negative">-${{ employee.deductions | number:'1.2-2' }}</div>
+              <div class="breakdown" *ngIf="employee.deductionBreakdown">
+                <small>{{ employee.deductionBreakdown }}</small>
+              </div>
+            </td>
+            <td class="net-salary">
+              <strong>${{ employee.netSalary | number:'1.2-2' }}</strong>
+            </td>
+            <td class="payroll-status">
+              <span class="status-badge" [class]="employee.status.toLowerCase()">
+                {{ employee.status }}
+              </span>
+            </td>
+            <td class="payslip-actions">
+              <!-- <button class="btn-action view-payslip" (click)="viewPayslip(employee)">
+                <i class="bi bi-eye"></i>
+                View
+              </button> -->
+              <button class="btn-action view-payslip" routerLink="/payroll/view">
+                <i class="bi bi-eye"></i>
+                View
+              </button>
+              <button class="btn-action download-payslip" (click)="downloadPayslip(employee)" [disabled]="employee.status !== 'Processed'">
+                <i class="bi bi-download"></i>
+              </button>
+            </td>
+            <td class="payroll-actions">
+              <button class="btn-action edit" (click)="editSalary(employee)">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button class="btn-action calculate" (click)="calculateSalary(employee)">
+                <i class="bi bi-calculator"></i>
+              </button>
+              <button class="btn-action history" (click)="viewHistory(employee)">
+                <i class="bi bi-clock-history"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="filteredEmployees.length === 0">
+      <i class="bi bi-currency-dollar"></i>
+      <h3>No Payroll Data Found</h3>
+      <p>Try adjusting your search or filter criteria</p>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="quick-actions">
+    <h3>Quick Payroll Actions</h3>
+    <div class="actions-grid">
+      <button class="action-btn" (click)="bulkSalaryUpdate()">
+        <i class="bi bi-arrow-up-down"></i>
+        Bulk Salary Update
+      </button>
+      <button class="action-btn" (click)="manageAllowances()">
+        <i class="bi bi-plus-circle"></i>
+        Manage Allowances
+      </button>
+      <button class="action-btn" (click)="manageTaxSettings()">
+        <i class="bi bi-percent"></i>
+        Tax Settings
+      </button>
+      <button class="action-btn" (click)="generatePayslips()">
+        <i class="bi bi-file-earmark-text"></i>
+        Generate All Payslips
+      </button>
+      <button class="action-btn" (click)="payrollHistory()">
+        <i class="bi bi-archive"></i>
+        Payroll History
+      </button>
+      <button class="action-btn" (click)="salaryReports()">
+        <i class="bi bi-graph-up-arrow"></i>
+        Salary Reports
+      </button>
+    </div>
+  </div>
+
+  <!-- Salary Structure Section -->
+  <div class="salary-structure">
+    <div class="section-header">
+      <h3><i class="bi bi-diagram-3"></i> Salary Structure Overview</h3>
+      <button class="btn btn-outline btn-sm" (click)="editSalaryStructure()">
+        <i class="bi bi-pencil"></i>
+        Edit Structure
+      </button>
+    </div>
+
+    <div class="structure-cards">
+      <div class="structure-card">
+        <h4>Basic Salary</h4>
+        <div class="structure-range">
+          ${{ salaryStructure.basic.min | number:'1.0-0' }} - ${{ salaryStructure.basic.max | number:'1.0-0' }}
+        </div>
+        <div class="structure-stats">
+          <span>Avg: ${{ salaryStructure.basic.average | number:'1.0-0' }}</span>
+        </div>
+      </div>
+
+      <div class="structure-card">
+        <h4>Allowances</h4>
+        <div class="allowance-list">
+          <div class="allowance-item" *ngFor="let allowance of salaryStructure.allowances">
+            <span class="allowance-name">{{ allowance.name }}</span>
+            <span class="allowance-amount">{{ allowance.amount }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="structure-card">
+        <h4>Deductions</h4>
+        <div class="deduction-list">
+          <div class="deduction-item" *ngFor="let deduction of salaryStructure.deductions">
+            <span class="deduction-name">{{ deduction.name }}</span>
+            <span class="deduction-amount">{{ deduction.amount }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="structure-card">
+        <h4>Tax Brackets</h4>
+        <div class="tax-brackets">
+          <div class="tax-bracket" *ngFor="let bracket of salaryStructure.taxBrackets">
+            <span class="bracket-range">${{ bracket.min | number:'1.0-0' }}+</span>
+            <span class="bracket-rate">{{ bracket.rate }}%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Activity -->
+  <div class="recent-activity">
+    <div class="section-header">
+      <h3><i class="bi bi-clock-history"></i> Recent Payroll Activity</h3>
+      <button class="btn btn-outline btn-sm" (click)="viewAllActivity()">
+        View All
+      </button>
+    </div>
+
+    <div class="activity-list">
+      <div class="activity-item" *ngFor="let activity of recentActivity">
+        <div class="activity-icon" [class]="activity.type">
+          <i class="bi" [class]="getActivityIcon(activity.type)"></i>
+        </div>
+        <div class="activity-content">
+          <div class="activity-title">{{ activity.title }}</div>
+          <div class="activity-details">{{ activity.details }}</div>
+          <div class="activity-time">{{ activity.time }}</div>
+        </div>
+        <div class="activity-amount" *ngIf="activity.amount">
+          ${{ activity.amount | number:'1.2-2' }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

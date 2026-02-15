@@ -1,0 +1,347 @@
+<div class="schedule-container">
+  <!-- Header Section -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <i class="bi bi-calendar-week"></i>
+        Attendance Schedule
+      </h1>
+      <p class="page-subtitle">Manage work schedules, shifts, and attendance patterns</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline" routerLink="/attendance/today">
+        <i class="bi bi-arrow-left"></i>
+        Back to Attendance
+      </button>
+      <button class="btn btn-primary" (click)="createNewSchedule()">
+        <i class="bi bi-plus-circle"></i>
+        New Schedule
+      </button>
+    </div>
+  </div>
+
+  <!-- Schedule Overview -->
+  <div class="schedule-overview">
+    <div class="overview-cards">
+      <div class="overview-card">
+        <div class="card-icon total">
+          <i class="bi bi-calendar-check"></i>
+        </div>
+        <div class="card-content">
+          <div class="card-value">{{ scheduleStats.totalSchedules }}</div>
+          <div class="card-label">Active Schedules</div>
+        </div>
+      </div>
+
+      <div class="overview-card">
+        <div class="card-icon regular">
+          <i class="bi bi-clock"></i>
+        </div>
+        <div class="card-content">
+          <div class="card-value">{{ scheduleStats.regularEmployees }}</div>
+          <div class="card-label">Regular Shift</div>
+        </div>
+      </div>
+
+      <div class="overview-card">
+        <div class="card-icon shift">
+          <i class="bi bi-arrow-left-right"></i>
+        </div>
+        <div class="card-content">
+          <div class="card-value">{{ scheduleStats.shiftEmployees }}</div>
+          <div class="card-label">Shift Workers</div>
+        </div>
+      </div>
+
+      <div class="overview-card">
+        <div class="card-icon flexible">
+          <i class="bi bi-laptop"></i>
+        </div>
+        <div class="card-content">
+          <div class="card-value">{{ scheduleStats.flexibleEmployees }}</div>
+          <div class="card-label">Flexible Hours</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schedule Controls -->
+  <div class="schedule-controls">
+    <div class="controls-left">
+      <div class="view-options">
+        <button class="view-btn" [class.active]="activeView === 'weekly'" (click)="setActiveView('weekly')">
+          <i class="bi bi-calendar-week"></i>
+          Weekly View
+        </button>
+        <button class="view-btn" [class.active]="activeView === 'daily'" (click)="setActiveView('daily')">
+          <i class="bi bi-calendar-day"></i>
+          Daily View
+        </button>
+        <button class="view-btn" [class.active]="activeView === 'list'" (click)="setActiveView('list')">
+          <i class="bi bi-list-ul"></i>
+          List View
+        </button>
+      </div>
+
+      <div class="date-navigation" *ngIf="activeView !== 'list'">
+        <button class="nav-btn" (click)="previousPeriod()">
+          <i class="bi bi-chevron-left"></i>
+        </button>
+        <span class="current-period">{{ getCurrentPeriodLabel() }}</span>
+        <button class="nav-btn" (click)="nextPeriod()">
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="controls-right">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Search schedules..." [(ngModel)]="searchTerm" (input)="filterSchedules()">
+      </div>
+
+      <select class="form-select department-filter" [(ngModel)]="selectedDepartment" (change)="filterSchedules()">
+        <option value="">All Departments</option>
+        <option value="Engineering">Engineering</option>
+        <option value="Sales">Sales</option>
+        <option value="Marketing">Marketing</option>
+        <option value="HR">HR</option>
+        <option value="Finance">Finance</option>
+        <option value="Design">Design</option>
+      </select>
+
+      <button class="btn btn-outline" (click)="exportSchedule()">
+        <i class="bi bi-download"></i>
+        Export
+      </button>
+    </div>
+  </div>
+
+  <!-- Weekly Schedule View -->
+  <div class="schedule-view" *ngIf="activeView === 'weekly'">
+    <div class="weekly-schedule">
+      <div class="schedule-header">
+        <div class="time-column">Time</div>
+        <div class="day-column" *ngFor="let day of weekDays">
+          <div class="day-name">{{ day.name }}</div>
+          <div class="day-date">{{ day.date }}</div>
+        </div>
+      </div>
+
+      <div class="schedule-body">
+        <div class="time-slot" *ngFor="let timeSlot of timeSlots">
+          <div class="time-label">{{ timeSlot }}</div>
+          <div class="day-slot" *ngFor="let day of weekDays; let i = index">
+            <div class="schedule-items">
+              <div class="schedule-item" 
+                   *ngFor="let schedule of getSchedulesForDayAndTime(day.date, timeSlot)"
+                   [class]="schedule.type"
+                   (click)="viewScheduleDetails(schedule)">
+                <div class="schedule-title">{{ schedule.employeeName }}</div>
+                <div class="schedule-time">{{ schedule.startTime }} - {{ schedule.endTime }}</div>
+                <div class="schedule-department">{{ schedule.department }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Schedule View -->
+  <div class="schedule-view" *ngIf="activeView === 'daily'">
+    <div class="daily-schedule">
+      <div class="daily-header">
+        <h3>{{ selectedDate | date:'fullDate' }}</h3>
+        <div class="day-stats">
+          <span class="stat-item">
+            <i class="bi bi-people"></i>
+            {{ getDailyStats().total }} Employees
+          </span>
+          <span class="stat-item">
+            <i class="bi bi-clock"></i>
+            {{ getDailyStats().working }} Working
+          </span>
+          <span class="stat-item">
+            <i class="bi bi-calendar-x"></i>
+            {{ getDailyStats().off }} Off
+          </span>
+        </div>
+      </div>
+
+      <div class="daily-timeline">
+        <div class="timeline-hours">
+          <div class="hour-label" *ngFor="let hour of dailyHours">{{ hour }}</div>
+        </div>
+
+        <div class="timeline-schedules">
+          <div class="employee-row" *ngFor="let employee of dailySchedules">
+            <div class="employee-info">
+              <img [src]="employee.image" [alt]="employee.name" class="employee-avatar">
+              <div class="employee-details">
+                <div class="employee-name">{{ employee.name }}</div>
+                <div class="employee-department">{{ employee.department }}</div>
+              </div>
+            </div>
+
+            <div class="timeline-slots">
+              <div class="timeline-slot" 
+                   *ngFor="let hour of dailyHours"
+                   [class]="getSlotClass(employee, hour)">
+                <div class="schedule-block" 
+                     *ngIf="isEmployeeWorking(employee, hour)"
+                     [style.width]="getScheduleWidth(employee, hour)"
+                     [style.marginLeft]="getScheduleOffset(employee, hour)">
+                  <div class="block-content">
+                    <div class="block-title">{{ employee.schedule?.title }}</div>
+                    <div class="block-time">{{ employee.schedule?.startTime }} - {{ employee.schedule?.endTime }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="employee-actions">
+              <button class="btn-action" (click)="editEmployeeSchedule(employee)">
+                <i class="bi bi-pencil"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- List Schedule View -->
+  <div class="schedule-view" *ngIf="activeView === 'list'">
+    <div class="list-schedule">
+      <div class="list-header">
+        <h3>All Schedules</h3>
+        <button class="btn btn-primary btn-sm" (click)="createNewSchedule()">
+          <i class="bi bi-plus"></i>
+          Add Schedule
+        </button>
+      </div>
+
+      <div class="schedule-list">
+        <div class="schedule-card" *ngFor="let schedule of filteredSchedules">
+          <div class="schedule-main">
+            <div class="schedule-type" [class]="schedule.type">
+              <i class="bi" [class]="getScheduleIcon(schedule.type)"></i>
+            </div>
+            <div class="schedule-info">
+              <h4 class="schedule-title">{{ schedule.title }}</h4>
+              <div class="schedule-meta">
+                <span class="schedule-time">
+                  <i class="bi bi-clock"></i>
+                  {{ schedule.startTime }} - {{ schedule.endTime }}
+                </span>
+                <span class="schedule-days">
+                  <i class="bi bi-calendar"></i>
+                  {{ schedule.days.join(', ') }}
+                </span>
+                <span class="schedule-employees">
+                  <i class="bi bi-people"></i>
+                  {{ schedule.employees.length }} employees
+                </span>
+              </div>
+              <div class="schedule-departments">
+                <span class="dept-badge" *ngFor="let dept of schedule.departments"
+                      [class]="'dept-' + dept.toLowerCase()">
+                  {{ dept }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="schedule-actions">
+            <button class="btn-action edit" (click)="editSchedule(schedule)">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button class="btn-action view" (click)="viewScheduleDetails(schedule)">
+              <i class="bi bi-eye"></i>
+            </button>
+            <button class="btn-action duplicate" (click)="duplicateSchedule(schedule)">
+              <i class="bi bi-files"></i>
+            </button>
+            <button class="btn-action delete" (click)="deleteSchedule(schedule)">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-state" *ngIf="filteredSchedules.length === 0">
+        <i class="bi bi-calendar-x"></i>
+        <h3>No Schedules Found</h3>
+        <p>Create your first schedule to get started</p>
+        <button class="btn btn-primary" (click)="createNewSchedule()">
+          <i class="bi bi-plus-circle"></i>
+          Create Schedule
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="quick-actions">
+    <h3>Quick Schedule Actions</h3>
+    <div class="actions-grid">
+      <button class="action-btn" (click)="applyTemplate()">
+        <i class="bi bi-file-earmark"></i>
+        Apply Template
+      </button>
+      <button class="action-btn" (click)="bulkEdit()">
+        <i class="bi bi-pencil-square"></i>
+        Bulk Edit
+      </button>
+      <button class="action-btn" (click)="generateRoster()">
+        <i class="bi bi-file-text"></i>
+        Generate Roster
+      </button>
+      <button class="action-btn" (click)="setHolidays()">
+        <i class="bi bi-calendar-event"></i>
+        Set Holidays
+      </button>
+      <button class="action-btn" (click)="manageShifts()">
+        <i class="bi bi-arrow-left-right"></i>
+        Manage Shifts
+      </button>
+      <button class="action-btn" (click)="scheduleReports()">
+        <i class="bi bi-graph-up"></i>
+        Schedule Reports
+      </button>
+    </div>
+  </div>
+
+  <!-- Schedule Templates -->
+  <div class="templates-section">
+    <div class="section-header">
+      <h3><i class="bi bi-collection"></i> Schedule Templates</h3>
+      <button class="btn btn-outline btn-sm" (click)="createTemplate()">
+        <i class="bi bi-plus"></i>
+        New Template
+      </button>
+    </div>
+
+    <div class="templates-grid">
+      <div class="template-card" *ngFor="let template of templates">
+        <div class="template-icon">
+          <i class="bi" [class]="template.icon"></i>
+        </div>
+        <div class="template-content">
+          <h4>{{ template.name }}</h4>
+          <p>{{ template.description }}</p>
+          <div class="template-stats">
+            <span>{{ template.employees }} employees</span>
+            <span>{{ template.departments }} departments</span>
+          </div>
+        </div>
+        <div class="template-actions">
+          <button class="btn btn-primary btn-sm" (click)="applyTemplate(template)">
+            Apply
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,243 @@
+<div class="employee-details-container" *ngIf="employee">
+  <!-- Header Section -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <i class="bi bi-person-badge"></i>
+        Employee Details
+      </h1>
+      <p class="page-subtitle">Complete information about the employee</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline" routerLink="/employees/list">
+        <i class="bi bi-arrow-left"></i>
+        Back to List
+      </button>
+      <button class="btn btn-primary">
+        <i class="bi bi-pencil"></i>
+        Edit Employee
+      </button>
+    </div>
+  </div>
+
+  <!-- Employee Profile Section -->
+  <div class="employee-profile">
+    <div class="profile-header">
+      <div class="profile-main">
+        <div class="profile-avatar">
+          <img [src]="employee.image" [alt]="employee.name" class="avatar-image">
+          <div class="status-indicator" [class]="employee.status.toLowerCase()"></div>
+        </div>
+        <div class="profile-info">
+          <h1 class="employee-name">{{ employee.name }}</h1>
+          <p class="employee-designation">{{ employee.designation }}</p>
+          <div class="employee-meta">
+            <span class="employee-department" [class]="'dept-' + employee.department.toLowerCase()">
+              {{ employee.department }}
+            </span>
+            <span class="employee-status" [class]="employee.status.toLowerCase()">
+              {{ employee.status }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Section -->
+      <div class="profile-stats">
+        <div class="stat-item">
+          <div class="stat-value">{{ employee.workType }}</div>
+          <div class="stat-label">Work Type</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">{{ getTenure() }}</div>
+          <div class="stat-label">Tenure</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Details Tabs -->
+  <div class="details-tabs">
+    <nav class="tab-navigation">
+      <button class="tab-btn active" (click)="setActiveTab('personal')">
+        <i class="bi bi-person"></i>
+        Personal Info
+      </button>
+      <button class="tab-btn" (click)="setActiveTab('employment')">
+        <i class="bi bi-briefcase"></i>
+        Employment
+      </button>
+      <button class="tab-btn" (click)="setActiveTab('contact')">
+        <i class="bi bi-telephone"></i>
+        Contact & Emergency
+      </button>
+      <button class="tab-btn" (click)="setActiveTab('documents')">
+        <i class="bi bi-folder"></i>
+        Documents
+      </button>
+    </nav>
+
+    <!-- PERSONAL TAB -->
+    <div class="tab-content" *ngIf="activeTab === 'personal'">
+      <div class="info-card">
+        <div class="card-header">
+          <h3><i class="bi bi-info-circle"></i> Basic Information</h3>
+        </div>
+        <div class="card-body">
+          <div class="info-grid">
+            <div class="info-item">
+              <label>Full Name</label>
+              <span class="info-value">{{ employee.name }}</span>
+            </div>
+            <div class="info-item">
+              <label>Date of Birth</label>
+              <span class="info-value">{{ employee.dateOfBirth | date:'longDate' }}</span>
+            </div>
+            <div class="info-item">
+              <label>Location</label>
+              <span class="info-value">{{ employee.location }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMPLOYMENT TAB -->
+    <div class="tab-content" *ngIf="activeTab === 'employment'">
+      <div class="info-card">
+        <div class="card-header">
+          <h3><i class="bi bi-building"></i> Employment Details</h3>
+        </div>
+        <div class="card-body">
+          <div class="info-grid">
+            <div class="info-item">
+              <label>Designation</label>
+              <span class="info-value">{{ employee.designation }}</span>
+            </div>
+            <div class="info-item">
+              <label>Department</label>
+              <span class="info-value dept-badge" [class]="'dept-' + employee.department.toLowerCase()">
+                {{ employee.department }}
+              </span>
+            </div>
+            <div class="info-item">
+              <label>Reporting Manager</label>
+              <span class="info-value">{{ employee.reportingManager || 'Not assigned' }}</span>
+            </div>
+            <div class="info-item">
+              <label>Work Type</label>
+              <span class="info-value">{{ employee.workType }}</span>
+            </div>
+            <div class="info-item">
+              <label>Joining Date</label>
+              <span class="info-value">{{ employee.joiningDate | date:'longDate' }}</span>
+            </div>
+            <div class="info-item">
+              <label>Status</label>
+              <span class="info-value status-badge" [class]="employee.status.toLowerCase()">
+                {{ employee.status }}
+              </span>
+            </div>
+            <div class="info-item">
+              <label>Salary</label>
+              <span class="info-value">{{ employee.salary ? ('$' + employee.salary) : 'Not set' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTACT TAB -->
+    <div class="tab-content" *ngIf="activeTab === 'contact'">
+      <div class="info-card">
+        <div class="card-header">
+          <h3><i class="bi bi-telephone"></i> Contact Information</h3>
+        </div>
+        <div class="card-body">
+          <div class="info-grid">
+            <div class="info-item">
+              <label>Email</label>
+              <span class="info-value">
+                <a [href]="'mailto:' + employee.email" class="contact-link">
+                  <i class="bi bi-envelope"></i>
+                  {{ employee.email }}
+                </a>
+              </span>
+            </div>
+            <div class="info-item">
+              <label>Phone</label>
+              <span class="info-value">
+                <a [href]="'tel:' + employee.phone" class="contact-link">
+                  <i class="bi bi-telephone"></i>
+                  {{ employee.phone }}
+                </a>
+              </span>
+            </div>
+            <div class="info-item">
+              <label>Emergency Contact</label>
+              <span class="info-value">{{ employee.emergencyContact || 'Not set' }}</span>
+            </div>
+            <div class="info-item">
+              <label>Emergency Phone</label>
+              <span class="info-value">
+                <a *ngIf="employee.emergencyPhone" [href]="'tel:' + employee.emergencyPhone" class="contact-link">
+                  <i class="bi bi-telephone"></i>
+                  {{ employee.emergencyPhone }}
+                </a>
+                <span *ngIf="!employee.emergencyPhone">Not set</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCUMENTS TAB -->
+    <div class="tab-content" *ngIf="activeTab === 'documents'">
+      <div class="info-card">
+        <div class="card-header">
+          <h3><i class="bi bi-file-text"></i> Employee Documents</h3>
+        </div>
+
+        <div class="card-body">
+          <div class="documents-list">
+            <div class="document-item" *ngFor="let doc of documents">
+              <div class="document-icon">
+                <i class="bi bi-file-pdf"></i>
+              </div>
+              <div class="document-info">
+                <div class="document-name">{{ doc.name }}</div>
+                <div class="document-meta">
+                  <span class="document-type">{{ doc.type }}</span>
+                  <span class="document-date">Uploaded {{ doc.uploadDate }}</span>
+                </div>
+              </div>
+              <div class="document-actions">
+                <button class="btn-action" title="View Document">
+                  <i class="bi bi-eye"></i>
+                </button>
+                <button class="btn-action" title="Download">
+                  <i class="bi bi-download"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="documents.length === 0" class="empty-state">
+            <i class="bi bi-folder-x"></i>
+            <p>No documents uploaded yet</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="card-header">
+          <h3><i class="bi bi-chat-left-text"></i> Additional Notes</h3>
+        </div>
+        <div class="card-body">
+          <p>{{ employee.notes || 'No additional notes available.' }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,381 @@
+<div class="reports-container">
+  <!-- Header Section -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <i class="bi bi-graph-up"></i>
+        Attendance Reports
+      </h1>
+      <p class="page-subtitle">Comprehensive analytics and insights for employee attendance</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline" routerLink="/attendance/today">
+        <i class="bi bi-arrow-left"></i>
+        Back to Attendance
+      </button>
+      <button class="btn btn-primary" (click)="generateReport()">
+        <i class="bi bi-file-earmark-pdf"></i>
+        Generate PDF Report
+      </button>
+    </div>
+  </div>
+
+  <!-- Report Filters -->
+  <div class="report-filters">
+    <div class="filter-card">
+      <div class="filter-header">
+        <h3><i class="bi bi-funnel"></i> Report Filters</h3>
+        <button class="btn btn-sm btn-outline" (click)="resetFilters()">
+          <i class="bi bi-arrow-clockwise"></i>
+          Reset
+        </button>
+      </div>
+      <div class="filter-body">
+        <div class="filter-row">
+          <div class="filter-group">
+            <label>Report Type</label>
+            <select class="form-select" [(ngModel)]="filters.reportType" (change)="onReportTypeChange()">
+              <option value="daily">Daily Report</option>
+              <option value="weekly">Weekly Report</option>
+              <option value="monthly">Monthly Report</option>
+              <option value="department">Department-wise</option>
+              <option value="employee">Employee-wise</option>
+            </select>
+          </div>
+
+          <div class="filter-group" *ngIf="filters.reportType !== 'employee'">
+            <label>Date Range</label>
+            <div class="date-range">
+              <input type="date" class="form-control" [(ngModel)]="filters.startDate">
+              <span class="date-separator">to</span>
+              <input type="date" class="form-control" [(ngModel)]="filters.endDate">
+            </div>
+          </div>
+
+          <div class="filter-group" *ngIf="filters.reportType === 'employee'">
+            <label>Select Employee</label>
+            <select class="form-select" [(ngModel)]="filters.employeeId">
+              <option value="">All Employees</option>
+              <option *ngFor="let emp of employees" [value]="emp.id">{{ emp.name }} - {{ emp.employeeId }}</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label>Department</label>
+            <select class="form-select" [(ngModel)]="filters.department">
+              <option value="">All Departments</option>
+              <option value="Engineering">Engineering</option>
+              <option value="Sales">Sales</option>
+              <option value="Marketing">Marketing</option>
+              <option value="HR">HR</option>
+              <option value="Finance">Finance</option>
+              <option value="Design">Design</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-actions">
+          <button class="btn btn-primary" (click)="applyFilters()">
+            <i class="bi bi-search"></i>
+            Generate Report
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="quick-stats">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon total">
+          <i class="bi bi-people"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ summaryStats.totalEmployees }}</div>
+          <div class="stat-label">Total Employees</div>
+          <div class="stat-trend positive">
+            <i class="bi bi-arrow-up"></i>
+            {{ summaryStats.attendanceRate }}% Attendance Rate
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon present">
+          <i class="bi bi-check-circle"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ summaryStats.presentDays }}</div>
+          <div class="stat-label">Present Days</div>
+          <div class="stat-trend">
+            Avg: {{ summaryStats.avgWorkingHours }} hours/day
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon absent">
+          <i class="bi bi-x-circle"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ summaryStats.absentDays }}</div>
+          <div class="stat-label">Absent Days</div>
+          <div class="stat-trend negative">
+            <i class="bi bi-arrow-up"></i>
+            {{ summaryStats.absentRate }}% Absenteeism
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon overtime">
+          <i class="bi bi-alarm"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ summaryStats.overtimeHours }}</div>
+          <div class="stat-label">Overtime Hours</div>
+          <div class="stat-trend">
+            {{ summaryStats.lateArrivals }} Late Arrivals
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Section -->
+  <div class="charts-section">
+    <div class="chart-row">
+      <!-- Attendance Trend Chart -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>Attendance Trend</h3>
+          <select class="form-select chart-filter" [(ngModel)]="trendPeriod" (change)="updateCharts()">
+            <option value="week">Last 7 Days</option>
+            <option value="month">Last 30 Days</option>
+            <option value="quarter">Last 3 Months</option>
+          </select>
+        </div>
+        <div class="chart-container">
+          <div class="chart-placeholder">
+            <div class="chart-bars">
+              <div class="bar-container" *ngFor="let day of attendanceTrend">
+                <div class="bar-wrapper">
+                  <div class="bar present" [style.height]="day.presentPercent + '%'"></div>
+                  <div class="bar absent" [style.height]="day.absentPercent + '%'"></div>
+                </div>
+                <span class="bar-label">{{ day.date }}</span>
+              </div>
+            </div>
+            <div class="chart-legend">
+              <div class="legend-item">
+                <span class="legend-color present"></span>
+                <span>Present ({{ getAveragePresent() }}%)</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-color absent"></span>
+                <span>Absent ({{ getAverageAbsent() }}%)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Department-wise Attendance -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>Department Performance</h3>
+        </div>
+        <div class="chart-container">
+          <div class="department-chart">
+            <div class="department-item" *ngFor="let dept of departmentStats">
+              <div class="dept-info">
+                <span class="dept-name">{{ dept.name }}</span>
+                <span class="dept-rate">{{ dept.attendanceRate }}%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" [style.width]="dept.attendanceRate + '%'" 
+                     [class]="getProgressClass(dept.attendanceRate)"></div>
+              </div>
+              <div class="dept-stats">
+                <small>{{ dept.present }}/{{ dept.total }} employees</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Reports -->
+  <div class="detailed-reports">
+    <div class="report-tabs">
+      <nav class="tab-navigation">
+        <button class="tab-btn" [class.active]="activeReportTab === 'summary'" 
+                (click)="activeReportTab = 'summary'">
+          <i class="bi bi-card-checklist"></i>
+          Summary
+        </button>
+        <button class="tab-btn" [class.active]="activeReportTab === 'detailed'" 
+                (click)="activeReportTab = 'detailed'">
+          <i class="bi bi-table"></i>
+          Detailed View
+        </button>
+        <button class="tab-btn" [class.active]="activeReportTab === 'exceptions'" 
+                (click)="activeReportTab = 'exceptions'">
+          <i class="bi bi-exclamation-triangle"></i>
+          Exceptions
+        </button>
+      </nav>
+
+      <!-- Summary Tab -->
+      <div class="tab-content" *ngIf="activeReportTab === 'summary'">
+        <div class="summary-cards">
+          <div class="summary-item">
+            <h4>Overall Attendance Rate</h4>
+            <div class="summary-value">{{ summaryStats.attendanceRate }}%</div>
+            <div class="summary-comparison">
+              <span [class]="summaryStats.trend > 0 ? 'positive' : 'negative'">
+                <i class="bi" [class]="summaryStats.trend > 0 ? 'bi-arrow-up' : 'bi-arrow-down'"></i>
+                {{ Math.abs(summaryStats.trend) }}% from last period
+              </span>
+            </div>
+          </div>
+
+          <div class="summary-item">
+            <h4>Average Working Hours</h4>
+            <div class="summary-value">{{ summaryStats.avgWorkingHours }}h</div>
+            <div class="summary-comparison">
+              <span class="neutral">Per day average</span>
+            </div>
+          </div>
+
+          <div class="summary-item">
+            <h4>Top Performing Department</h4>
+            <div class="summary-value">{{ getTopDepartment() }}</div>
+            <div class="summary-comparison">
+              <span class="positive">Highest attendance rate</span>
+            </div>
+          </div>
+
+          <div class="summary-item">
+            <h4>Most Punctual Employee</h4>
+            <div class="summary-value">{{ getMostPunctualEmployee() }}</div>
+            <div class="summary-comparison">
+              <span class="positive">100% on-time attendance</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed View Tab -->
+      <div class="tab-content" *ngIf="activeReportTab === 'detailed'">
+        <div class="report-table-container">
+          <div class="table-responsive">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Department</th>
+                  <th>Total Days</th>
+                  <th>Present</th>
+                  <th>Absent</th>
+                  <th>Late</th>
+                  <th>Half Days</th>
+                  <th>Attendance %</th>
+                  <th>Avg. Hours</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let record of detailedReport">
+                  <td class="employee-cell">
+                    <div class="employee-info">
+                      <img [src]="record.image" [alt]="record.name" class="employee-avatar">
+                      <div>
+                        <div class="employee-name">{{ record.name }}</div>
+                        <div class="employee-id">{{ record.employeeId }}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="dept-badge" [class]="'dept-' + record.department.toLowerCase()">
+                      {{ record.department }}
+                    </span>
+                  </td>
+                  <td>{{ record.totalDays }}</td>
+                  <td class="positive">{{ record.present }}</td>
+                  <td class="negative">{{ record.absent }}</td>
+                  <td class="warning">{{ record.late }}</td>
+                  <td>{{ record.halfDays }}</td>
+                  <td>
+                    <div class="attendance-rate">
+                      <span class="rate-value">{{ record.attendanceRate }}%</span>
+                      <div class="rate-bar">
+                        <div class="rate-fill" [style.width]="record.attendanceRate + '%'"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>{{ record.avgHours }}h</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exceptions Tab -->
+      <div class="tab-content" *ngIf="activeReportTab === 'exceptions'">
+        <div class="exceptions-list">
+          <div class="exception-item" *ngFor="let exception of exceptions">
+            <div class="exception-icon" [class]="exception.type">
+              <i class="bi" [class]="getExceptionIcon(exception.type)"></i>
+            </div>
+            <div class="exception-content">
+              <div class="exception-title">{{ exception.employeeName }}</div>
+              <div class="exception-details">
+                {{ exception.details }} • {{ exception.date }}
+              </div>
+              <div class="exception-meta">
+                <span class="exception-type">{{ exception.type }}</span>
+                <span class="exception-department">{{ exception.department }}</span>
+              </div>
+            </div>
+            <div class="exception-actions">
+              <button class="btn-action" title="View Details">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="empty-state" *ngIf="exceptions.length === 0">
+          <i class="bi bi-check-circle"></i>
+          <h3>No Exceptions Found</h3>
+          <p>Great! All attendance records are within normal parameters.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Section -->
+  <div class="export-section">
+    <div class="export-card">
+      <h3><i class="bi bi-download"></i> Export Reports</h3>
+      <p>Generate and download comprehensive attendance reports in various formats</p>
+      <div class="export-options">
+        <button class="export-btn pdf" (click)="exportPDF()">
+          <i class="bi bi-file-earmark-pdf"></i>
+          PDF Report
+        </button>
+        <button class="export-btn excel" (click)="exportExcel()">
+          <i class="bi bi-file-earmark-excel"></i>
+          Excel Sheet
+        </button>
+        <button class="export-btn csv" (click)="exportCSV()">
+          <i class="bi bi-file-earmark-text"></i>
+          CSV Data
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

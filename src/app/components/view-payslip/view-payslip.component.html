@@ -1,0 +1,290 @@
+<div class="payslip-container">
+  <!-- Header Section -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <i class="bi bi-file-earmark-text"></i>
+        Employee Payslip
+      </h1>
+      <p class="page-subtitle">Pay period: {{ payslip.payPeriod }}</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline" routerLink="/payroll">
+        <i class="bi bi-arrow-left"></i>
+        Back to Payroll
+      </button>
+      <button class="btn btn-outline" (click)="printPayslip()">
+        <i class="bi bi-printer"></i>
+        Print
+      </button>
+      <button class="btn btn-primary" (click)="downloadPayslip()">
+        <i class="bi bi-download"></i>
+        Download PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- Payslip Document -->
+  <div class="payslip-document" id="payslip-content">
+    <!-- Company Header -->
+    <div class="payslip-header">
+      <div class="company-info">
+        <div class="company-logo">
+          <i class="bi bi-building-gear"></i>
+        </div>
+        <div class="company-details">
+          <h2>Tech Solutions Inc.</h2>
+          <p>123 Business Avenue, Suite 100</p>
+          <p>New York, NY 10001, USA</p>
+          <p>Phone: (555) 123-4567 | Email: hr@techsolutions.com</p>
+        </div>
+      </div>
+      <div class="document-info">
+        <h1 class="document-title">PAYSLIP</h1>
+        <div class="document-meta">
+          <p><strong>Pay Period:</strong> {{ payslip.payPeriod }}</p>
+          <p><strong>Payment Date:</strong> {{ payslip.paymentDate }}</p>
+          <p><strong>Payslip ID:</strong> {{ payslip.payslipId }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Employee Information -->
+    <div class="employee-section">
+      <div class="section-header">
+        <h3>Employee Information</h3>
+      </div>
+      <div class="employee-details">
+        <div class="detail-row">
+          <div class="detail-group">
+            <label>Employee Name</label>
+            <strong>{{ payslip.employee.name }}</strong>
+          </div>
+          <div class="detail-group">
+            <label>Employee ID</label>
+            <span>{{ payslip.employee.employeeId }}</span>
+          </div>
+          <div class="detail-group">
+            <label>Designation</label>
+            <span>{{ payslip.employee.designation }}</span>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-group">
+            <label>Department</label>
+            <span>{{ payslip.employee.department }}</span>
+          </div>
+          <div class="detail-group">
+            <label>Joining Date</label>
+            <span>{{ payslip.employee.joiningDate }}</span>
+          </div>
+          <div class="detail-group">
+            <label>Work Type</label>
+            <span>{{ payslip.employee.workType }}</span>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-group">
+            <label>Bank Name</label>
+            <span>{{ payslip.employee.bankName }}</span>
+          </div>
+          <div class="detail-group">
+            <label>Account Number</label>
+            <span>{{ payslip.employee.accountNumber }}</span>
+          </div>
+          <div class="detail-group">
+            <label>Payment Method</label>
+            <span>{{ payslip.employee.paymentMethod }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Earnings & Deductions -->
+    <div class="salary-breakdown">
+      <div class="earnings-section">
+        <div class="section-header">
+          <h3>Earnings</h3>
+        </div>
+        <div class="breakdown-list">
+          <div class="breakdown-item" *ngFor="let earning of payslip.earnings">
+            <span class="item-label">{{ earning.description }}</span>
+            <span class="item-amount positive">${{ earning.amount | number:'1.2-2' }}</span>
+          </div>
+          <div class="breakdown-total">
+            <strong>Total Earnings</strong>
+            <strong class="total-amount">${{ payslip.totalEarnings | number:'1.2-2' }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="deductions-section">
+        <div class="section-header">
+          <h3>Deductions</h3>
+        </div>
+        <div class="breakdown-list">
+          <div class="breakdown-item" *ngFor="let deduction of payslip.deductions">
+            <span class="item-label">{{ deduction.description }}</span>
+            <span class="item-amount negative">-${{ deduction.amount | number:'1.2-2' }}</span>
+          </div>
+          <div class="breakdown-total">
+            <strong>Total Deductions</strong>
+            <strong class="total-amount">-${{ payslip.totalDeductions | number:'1.2-2' }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Net Salary Summary -->
+    <div class="net-salary-section">
+      <div class="net-salary-card">
+        <div class="net-amount">
+          <span class="net-label">Net Salary Payable</span>
+          <span class="net-value">${{ payslip.netSalary | number:'1.2-2' }}</span>
+        </div>
+        <div class="net-details">
+          <div class="detail-item">
+            <span>In Words:</span>
+            <strong>{{ payslip.amountInWords }}</strong>
+          </div>
+          <div class="detail-item">
+            <span>Payment Date:</span>
+            <strong>{{ payslip.paymentDate }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Attendance & Leave Summary -->
+    <div class="attendance-section">
+      <div class="section-header">
+        <h3>Attendance & Leave Summary</h3>
+      </div>
+      <div class="attendance-grid">
+        <div class="attendance-item">
+          <span class="att-label">Working Days</span>
+          <span class="att-value">{{ payslip.attendance.workingDays }}</span>
+        </div>
+        <div class="attendance-item">
+          <span class="att-label">Present Days</span>
+          <span class="att-value">{{ payslip.attendance.presentDays }}</span>
+        </div>
+        <div class="attendance-item">
+          <span class="att-label">Leaves Taken</span>
+          <span class="att-value">{{ payslip.attendance.leavesTaken }}</span>
+        </div>
+        <div class="attendance-item">
+          <span class="att-label">Overtime Hours</span>
+          <span class="att-value">{{ payslip.attendance.overtimeHours }}</span>
+        </div>
+        <div class="attendance-item">
+          <span class="att-label">Late Arrivals</span>
+          <span class="att-value">{{ payslip.attendance.lateArrivals }}</span>
+        </div>
+        <div class="attendance-item">
+          <span class="att-label">Absent Days</span>
+          <span class="att-value">{{ payslip.attendance.absentDays }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tax Information -->
+    <div class="tax-section">
+      <div class="section-header">
+        <h3>Tax Information</h3>
+      </div>
+      <div class="tax-details">
+        <div class="tax-row">
+          <div class="tax-item">
+            <span>Taxable Income</span>
+            <strong>${{ payslip.taxInfo.taxableIncome | number:'1.2-2' }}</strong>
+          </div>
+          <div class="tax-item">
+            <span>Tax Deducted</span>
+            <strong class="negative">-${{ payslip.taxInfo.taxDeducted | number:'1.2-2' }}</strong>
+          </div>
+        </div>
+        <div class="tax-row">
+          <div class="tax-item">
+            <span>Tax Year</span>
+            <span>{{ payslip.taxInfo.taxYear }}</span>
+          </div>
+          <div class="tax-item">
+            <span>Tax ID</span>
+            <span>{{ payslip.taxInfo.taxId }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="payslip-footer">
+      <div class="footer-content">
+        <div class="signature-section">
+          <div class="signature">
+            <div class="signature-line"></div>
+            <p>Authorized Signature</p>
+          </div>
+        </div>
+        <div class="footer-notes">
+          <p><strong>Notes:</strong></p>
+          <ul>
+            <li>This is a computer-generated payslip and does not require a physical signature.</li>
+            <li>Please report any discrepancies within 7 days of receipt.</li>
+            <li>For queries, contact HR Department at hr@techsolutions.com</li>
+          </ul>
+        </div>
+      </div>
+      <div class="confidential-notice">
+        <p><i class="bi bi-shield-lock"></i> CONFIDENTIAL - This payslip contains sensitive information</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="quick-actions">
+    <h3>Payslip Actions</h3>
+    <div class="actions-grid">
+      <button class="action-btn" (click)="emailPayslip()">
+        <i class="bi bi-envelope"></i>
+        Email Payslip
+      </button>
+      <button class="action-btn" (click)="saveForRecords()">
+        <i class="bi bi-archive"></i>
+        Save to Records
+      </button>
+      <button class="action-btn" (click)="viewHistory()">
+        <i class="bi bi-clock-history"></i>
+        View History
+      </button>
+      <button class="action-btn" (click)="generateReport()">
+        <i class="bi bi-graph-up"></i>
+        Generate Report
+      </button>
+    </div>
+  </div>
+
+  <!-- Previous Payslips -->
+  <div class="previous-payslips">
+    <div class="section-header">
+      <h3><i class="bi bi-files"></i> Previous Payslips</h3>
+    </div>
+    <div class="payslip-list">
+      <div class="payslip-item" *ngFor="let previous of previousPayslips">
+        <div class="payslip-info">
+          <div class="payslip-period">{{ previous.payPeriod }}</div>
+          <div class="payslip-amount">${{ previous.netSalary | number:'1.2-2' }}</div>
+          <div class="payslip-date">{{ previous.paymentDate }}</div>
+        </div>
+        <div class="payslip-actions">
+          <button class="btn-action view" (click)="viewPayslip(previous.id)">
+            <i class="bi bi-eye"></i>
+          </button>
+          <button class="btn-action download" (click)="downloadPayslip()">
+            <i class="bi bi-download"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

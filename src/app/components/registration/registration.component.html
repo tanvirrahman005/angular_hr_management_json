@@ -1,0 +1,185 @@
+<div class="registration-container">
+  <div class="registration-wrapper">
+    <!-- Left Side - Illustration -->
+    <div class="registration-illustration">
+      <div class="illustration-content">
+        <div class="illustration-icon">
+          <i class="bi bi-person-plus"></i>
+        </div>
+        <h2>Join Our Team!</h2>
+        <p>Create your account to access the HR Management System and streamline your workplace operations.</p>
+        <div class="benefits-list">
+          <div class="benefit-item">
+            <i class="bi bi-check-circle"></i>
+            <span>Easy Employee Management</span>
+          </div>
+          <div class="benefit-item">
+            <i class="bi bi-check-circle"></i>
+            <span>Real-time Attendance Tracking</span>
+          </div>
+          <div class="benefit-item">
+            <i class="bi bi-check-circle"></i>
+            <span>Seamless Payroll Processing</span>
+          </div>
+          <div class="benefit-item">
+            <i class="bi bi-check-circle"></i>
+            <span>Comprehensive Analytics</span>
+          </div>
+        </div>
+        <div class="already-account">
+          <p>Already have an account?</p>
+          <a routerLink="/login" class="btn-login-redirect">
+            <i class="bi bi-box-arrow-in-right"></i>
+            Sign In Here
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Side - Registration Form -->
+    <div class="registration-form-section">
+      <div class="form-container">
+        <div class="form-header">
+          <div class="logo">
+            <i class="bi bi-building-gear"></i>
+            <span>HR Management System</span>
+          </div>
+          <h1>Create Your Account</h1>
+          <p>Fill in your details to get started</p>
+        </div>
+
+        <form class="registration-form" [formGroup]="registrationForm" (ngSubmit)="onSubmit()">
+          <!-- Full Name -->
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            <div class="input-group">
+              <i class="bi bi-person input-icon"></i>
+              <input type="text" class="form-control" formControlName="name" placeholder="Enter your full name">
+            </div>
+            <div class="error-message" *ngIf="registrationForm.get('name')?.invalid && registrationForm.get('name')?.touched">
+              <span *ngIf="registrationForm.get('name')?.errors?.['required']">Name is required</span>
+              <span *ngIf="registrationForm.get('name')?.errors?.['minlength']">Name must be at least 2 characters</span>
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="form-group">
+            <label class="form-label">Email Address *</label>
+            <div class="input-group">
+              <i class="bi bi-envelope input-icon"></i>
+              <input type="email" class="form-control" formControlName="email" placeholder="Enter your email address">
+            </div>
+            <div class="error-message" *ngIf="registrationForm.get('email')?.invalid && registrationForm.get('email')?.touched">
+              <span *ngIf="registrationForm.get('email')?.errors?.['required']">Email is required</span>
+              <span *ngIf="registrationForm.get('email')?.errors?.['email']">Please enter a valid email address</span>
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="form-group">
+            <label class="form-label">Password *</label>
+            <div class="input-group">
+              <i class="bi bi-lock input-icon"></i>
+              <input [type]="showPassword ? 'text' : 'password'" class="form-control" formControlName="password" placeholder="Create a strong password">
+              <button type="button" class="password-toggle" (click)="togglePasswordVisibility()">
+                <i class="bi" [class.bi-eye]="!showPassword" [class.bi-eye-slash]="showPassword"></i>
+              </button>
+            </div>
+            <div class="error-message" *ngIf="registrationForm.get('password')?.invalid && registrationForm.get('password')?.touched">
+              <span *ngIf="registrationForm.get('password')?.errors?.['required']">Password is required</span>
+              <span *ngIf="registrationForm.get('password')?.errors?.['minlength']">Password must be at least 8 characters</span>
+              <span *ngIf="registrationForm.get('password')?.errors?.['pattern']">Password must include uppercase, lowercase, and numbers</span>
+            </div>
+            <div class="password-strength" *ngIf="registrationForm.get('password')?.value">
+              <div class="strength-bar" [class]="getPasswordStrengthClass()">
+                <div class="strength-fill" [style.width]="getPasswordStrength() + '%'"></div>
+              </div>
+              <div class="strength-label">{{ getPasswordStrengthText() }}</div>
+            </div>
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="form-group">
+            <label class="form-label">Confirm Password *</label>
+            <div class="input-group">
+              <i class="bi bi-lock-fill input-icon"></i>
+              <input type="password" class="form-control" formControlName="confirmPassword" placeholder="Confirm your password">
+            </div>
+            <div class="error-message" *ngIf="registrationForm.get('confirmPassword')?.invalid && registrationForm.get('confirmPassword')?.touched">
+              <span *ngIf="registrationForm.get('confirmPassword')?.errors?.['required']">Please confirm your password</span>
+              <span *ngIf="registrationForm.hasError('passwordMismatch')">Passwords do not match</span>
+            </div>
+          </div>
+
+          <!-- Role -->
+          <div class="form-group">
+            <label class="form-label">Role *</label>
+            <div class="input-group">
+              <i class="bi bi-person-badge input-icon"></i>
+              <select class="form-control" formControlName="role">
+                <option value="">Select your role</option>
+                <option value="employee">Employee</option>
+                <option value="admin">Administrator</option>
+                <option value="hr">HR Manager</option>
+              </select>
+            </div>
+            <div class="error-message" *ngIf="registrationForm.get('role')?.invalid && registrationForm.get('role')?.touched">
+              Please select your role
+            </div>
+          </div>
+
+          <!-- Terms & Conditions -->
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="agreeToTerms">
+              <span class="checkmark"></span>
+              I agree to the <a href="#" class="terms-link">Terms & Conditions</a> and <a href="#" class="terms-link">Privacy Policy</a> *
+            </label>
+            <div class="error-message" *ngIf="registrationForm.get('agreeToTerms')?.invalid && registrationForm.get('agreeToTerms')?.touched">
+              You must agree to the terms and conditions
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" class="btn btn-register" [disabled]="registrationForm.invalid || isLoading">
+            <span *ngIf="!isLoading">
+              <i class="bi bi-person-check"></i>
+              Create Account
+            </span>
+            <span *ngIf="isLoading">
+              <i class="bi bi-arrow-repeat spinner"></i>
+              Creating Account...
+            </span>
+          </button>
+
+          <!-- Quick Role Selection -->
+          <div class="quick-roles">
+            <h4>Quick Role Selection</h4>
+            <div class="role-buttons">
+              <button type="button" class="role-btn employee" (click)="setRole('employee')">
+                <i class="bi bi-person"></i>
+                Employee
+              </button>
+              <button type="button" class="role-btn hr" (click)="setRole('hr')">
+                <i class="bi bi-people"></i>
+                HR Manager
+              </button>
+              <button type="button" class="role-btn admin" (click)="setRole('admin')">
+                <i class="bi bi-gear"></i>
+                Administrator
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Footer -->
+        <div class="form-footer">
+          <div class="security-info">
+            <i class="bi bi-shield-check"></i>
+            <span>Your information is securely encrypted and protected</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

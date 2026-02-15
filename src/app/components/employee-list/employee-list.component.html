@@ -1,0 +1,137 @@
+<div class="employee-list-container">
+  <!-- Header Section -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <i class="bi bi-people-fill"></i>
+        Employee Directory
+      </h1>
+      <p class="page-subtitle">Manage and view all employees in your organization</p>
+    </div>
+    <button class="btn btn-primary btn-add-employee" routerLink="/employees/add">
+      <i class="bi bi-person-plus"></i>
+      Add New Employee
+    </button>
+  </div>
+
+  <!-- Search and Filter Section -->
+  <div class="search-filter-section">
+    <div class="search-box">
+      <i class="bi bi-search search-icon"></i>
+      <input 
+        type="text" 
+        class="search-input" 
+        placeholder="Search employees by name, email, or designation..."
+        [(ngModel)]="searchTerm"
+        (input)="filterEmployees()">
+      <button class="btn btn-clear" *ngIf="searchTerm" (click)="clearSearch()">
+        <i class="bi bi-x"></i>
+      </button>
+    </div>
+
+    <div class="filter-controls">
+      <select class="form-select filter-select" [(ngModel)]="selectedDepartment" (change)="filterEmployees()">
+        <option value="">All Departments</option>
+        <option value="Engineering">Engineering</option>
+        <option value="Sales">Sales</option>
+        <option value="Marketing">Marketing</option>
+        <option value="HR">Human Resources</option>
+        <option value="Finance">Finance</option>
+        <option value="Design">Design</option>
+      </select>
+
+      <select class="form-select filter-select" [(ngModel)]="sortBy" (change)="sortEmployees()">
+        <option value="name">Sort by Name</option>
+        <option value="joiningDate">Sort by Joining Date</option>
+        <option value="designation">Sort by Designation</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Results Info -->
+  <div class="results-info">
+    <span class="results-count">Showing {{ filteredEmployees.length }} of {{ employees.length }} employees</span>
+    <div class="view-options">
+      <button class="btn-view-option active" title="Card View">
+        <i class="bi bi-grid-3x3-gap"></i>
+      </button>
+      <button class="btn-view-option" title="List View">
+        <i class="bi bi-list-ul"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Employee Cards Grid -->
+  <div class="employee-cards-grid">
+    <div class="employee-card" *ngFor="let employee of filteredEmployees">
+      <div class="card-header">
+        <div class="employee-avatar">
+          <img [src]="employee.image" [alt]="employee.name" class="avatar-img">
+          <div class="status-indicator" [class.active]="employee.status === 'Active'"></div>
+        </div>
+        <div class="employee-basic-info">
+          <h3 class="employee-name">{{ employee.name }}</h3>
+          <p class="employee-designation">{{ employee.designation }}</p>
+          <span class="employee-department" [class]="'dept-' + employee.department.toLowerCase()">
+            {{ employee.department }}
+          </span>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="employee-details">
+          <div class="detail-item">
+            <i class="bi bi-envelope"></i>
+            <span class="detail-text">{{ employee.email }}</span>
+          </div>
+          <div class="detail-item">
+            <i class="bi bi-telephone"></i>
+            <span class="detail-text">{{ employee.phone }}</span>
+          </div>
+          <div class="detail-item">
+            <i class="bi bi-calendar-event"></i>
+            <span class="detail-text">Age: {{ employee.age }}</span>
+          </div>
+          <div class="detail-item">
+            <i class="bi bi-calendar-check"></i>
+            <span class="detail-text">Joined: {{ employee.joiningDate }}</span>
+          </div>
+          <div class="detail-item">
+            <i class="bi bi-geo-alt"></i>
+            <span class="detail-text">{{ employee.location }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <button class="btn-action btn-view" title="View Profile" [routerLink]="['/employees/details', employee.id]">
+          <i class="bi bi-eye"></i>
+        </button>
+        <button class="btn-action btn-edit" title="Edit Employee" [routerLink]="['/employees/edit', employee.id]">
+          <i class="bi bi-pencil"></i>
+        </button>
+        <!-- <button class="btn-action btn-message" title="Send Message">
+          <i class="bi bi-chat"></i>
+        </button> -->
+        <button class="btn-action btn-delete" title="Delete" (click)="deleteEmployee(employee.id)">
+          <i class="bi bi-trash"></i>
+        </button>
+        <button class="btn-action btn-more" title="More Options">
+          <i class="bi bi-three-dots"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="filteredEmployees.length === 0">
+    <div class="empty-icon">
+      <i class="bi bi-people"></i>
+    </div>
+    <h3>No employees found</h3>
+    <p>Try adjusting your search or filter criteria</p>
+    <button class="btn btn-primary" (click)="clearFilters()">
+      Clear Filters
+    </button>
+  </div>
+</div>

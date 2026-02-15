@@ -1,0 +1,325 @@
+<div class="dashboard-container">
+  <!-- Welcome Section -->
+  <div class="welcome-section">
+    <div class="welcome-content">
+      <h1 class="welcome-title">Welcome back, {{message[1]}}! 👋</h1>
+      <p class="welcome-subtitle">Here's what's happening with your HR Management today.</p>
+    </div>
+    <div class="welcome-actions">
+      <button class="btn btn-primary" routerLink="/employees/add">
+        <i class="bi bi-plus-circle"></i>
+        Add Employee
+      </button>
+      <button class="btn btn-outline" routerLink="/attendance/reports">
+        <i class="bi bi-download"></i>
+        Generate Report
+      </button>
+    </div>
+  </div>
+
+  <!-- Key Metrics Cards -->
+  <div class="metrics-grid">
+    <!-- Total Employees -->
+    <div class="metric-card metric-employees">
+      <div class="metric-icon">
+        <i class="bi bi-people-fill"></i>
+      </div>
+      <div class="metric-content">
+        <div class="metric-value">{{employees.length}}</div>
+        <div class="metric-label">Total Employees</div>
+        <div class="metric-trend positive">
+          <i class="bi bi-arrow-up"></i>
+          12% from last month
+        </div>
+      </div>
+    </div>
+
+    <!-- Present Today -->
+    <div class="metric-card metric-attendance">
+      <div class="metric-icon">
+        <i class="bi bi-calendar-check"></i>
+      </div>
+      <div class="metric-content">
+        <div class="metric-value">128</div>
+        <div class="metric-label">Present Today</div>
+        <div class="metric-trend">
+          94% attendance rate
+        </div>
+      </div>
+    </div>
+
+    <!-- On Leave -->
+    <div class="metric-card metric-leave">
+      <div class="metric-icon">
+        <i class="bi bi-calendar-x"></i>
+      </div>
+      <div class="metric-content">
+        <div class="metric-value">8</div>
+        <div class="metric-label">On Leave</div>
+        <div class="metric-trend negative">
+          <i class="bi bi-arrow-up"></i>
+          2 pending approval
+        </div>
+      </div>
+    </div>
+
+    <!-- New Hires -->
+    <div class="metric-card metric-hires">
+      <div class="metric-icon">
+        <i class="bi bi-person-badge"></i>
+      </div>
+      <div class="metric-content">
+        <div class="metric-value">5</div>
+        <div class="metric-label">New Hires This Month</div>
+        <div class="metric-trend positive">
+          <i class="bi bi-arrow-up"></i>
+          25% growth
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts and Main Content -->
+  <div class="main-content-grid">
+    <!-- Left Column -->
+    <div class="left-column">
+      <!-- Department Distribution -->
+      <div class="chart-card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <i class="bi bi-pie-chart"></i>
+            Department Distribution
+          </h3>
+          <select class="form-select time-filter">
+            <option>This Month</option>
+            <option>Last Month</option>
+            <option>This Quarter</option>
+          </select>
+        </div>
+        <div class="chart-container">
+          <div class="pie-chart-placeholder">
+            <div class="chart-visual">
+              <div class="pie-chart">
+                <div class="pie-segment segment-1"></div>
+                <div class="pie-segment segment-2"></div>
+                <div class="pie-segment segment-3"></div>
+                <div class="pie-segment segment-4"></div>
+                <div class="pie-center"></div>
+              </div>
+            </div>
+            <div class="chart-legend">
+              <div class="legend-item">
+                <span class="legend-color color-1"></span>
+                <span class="legend-label">Engineering (42)</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-color color-2"></span>
+                <span class="legend-label">Sales (28)</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-color color-3"></span>
+                <span class="legend-label">Marketing (24)</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-color color-4"></span>
+                <span class="legend-label">HR (18)</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-color color-5"></span>
+                <span class="legend-label">Others (30)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activities -->
+      <div class="activity-card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <i class="bi bi-clock-history"></i>
+            Recent Activities
+          </h3>
+          <a href="#" class="view-all">View All</a>
+        </div>
+        <div class="activity-list">
+          <div class="activity-item">
+            <div class="activity-icon success">
+              <i class="bi bi-person-check"></i>
+            </div>
+            <div class="activity-content">
+              <div class="activity-title">New employee onboarded</div>
+              <div class="activity-desc">John Smith joined Engineering team</div>
+              <div class="activity-time">10 minutes ago</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon warning">
+              <i class="bi bi-calendar-plus"></i>
+            </div>
+            <div class="activity-content">
+              <div class="activity-title">Leave request submitted</div>
+              <div class="activity-desc">Sarah Johnson requested sick leave</div>
+              <div class="activity-time">1 hour ago</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon primary">
+              <i class="bi bi-cash-coin"></i>
+            </div>
+            <div class="activity-content">
+              <div class="activity-title">Payroll processed</div>
+              <div class="activity-desc">March payroll for 142 employees</div>
+              <div class="activity-time">2 hours ago</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon info">
+              <i class="bi bi-briefcase"></i>
+            </div>
+            <div class="activity-content">
+              <div class="activity-title">New job application</div>
+              <div class="activity-desc">Application for Senior Developer</div>
+              <div class="activity-time">3 hours ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="right-column">
+      <!-- Attendance Overview -->
+      <div class="chart-card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <i class="bi bi-bar-chart"></i>
+            Attendance Overview
+          </h3>
+          <select class="form-select time-filter">
+            <option>This Week</option>
+            <option>Last Week</option>
+            <option>This Month</option>
+          </select>
+        </div>
+        <div class="chart-container">
+          <div class="bar-chart">
+            <div class="bar-chart-bars">
+              <div class="bar-wrapper">
+                <div class="bar" style="height: 80%"></div>
+                <span class="bar-label">Mon</span>
+              </div>
+              <div class="bar-wrapper">
+                <div class="bar" style="height: 95%"></div>
+                <span class="bar-label">Tue</span>
+              </div>
+              <div class="bar-wrapper">
+                <div class="bar" style="height: 90%"></div>
+                <span class="bar-label">Wed</span>
+              </div>
+              <div class="bar-wrapper">
+                <div class="bar" style="height: 85%"></div>
+                <span class="bar-label">Thu</span>
+              </div>
+              <div class="bar-wrapper">
+                <div class="bar" style="height: 92%"></div>
+                <span class="bar-label">Fri</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="actions-card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <i class="bi bi-lightning"></i>
+            Quick Actions
+          </h3>
+        </div>
+        <div class="actions-grid">
+          <a class="action-item" routerLink="/employees/add">
+            <div class="action-icon primary">
+              <i class="bi bi-person-plus"></i>
+            </div>
+            <span class="action-label">Add Employee</span>
+          </a>
+          <a class="action-item" routerLink="/attendance/today">
+            <div class="action-icon success">
+              <i class="bi bi-calendar-check"></i>
+            </div>
+            <span class="action-label">Mark Attendance</span>
+          </a>
+          <a class="action-item" routerLink="/leaves">
+            <div class="action-icon warning">
+              <i class="bi bi-calendar-event"></i>
+            </div>
+            <span class="action-label">Approve Leaves</span>
+          </a>
+          <a class="action-item" routerLink="/payroll">
+            <div class="action-icon info">
+              <i class="bi bi-cash-coin"></i>
+            </div>
+            <span class="action-label">Process Payroll</span>
+          </a>
+          <a class="action-item" routerLink="/recruitment">
+            <div class="action-icon danger">
+              <i class="bi bi-briefcase"></i>
+            </div>
+            <span class="action-label">View Applications</span>
+          </a>
+          <a class="action-item" routerLink="/reports">
+            <div class="action-icon secondary">
+              <i class="bi bi-graph-up"></i>
+            </div>
+            <span class="action-label">Generate Reports</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Upcoming Events -->
+      <div class="events-card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <i class="bi bi-calendar-event"></i>
+            Upcoming Events
+          </h3>
+          <a href="#" class="view-all">View Calendar</a>
+        </div>
+        <div class="events-list">
+          <div class="event-item">
+            <div class="event-date">
+              <div class="event-day">15</div>
+              <div class="event-month">MAR</div>
+            </div>
+            <div class="event-content">
+              <div class="event-title">Team Building Activity</div>
+              <div class="event-time">10:00 AM - 4:00 PM</div>
+            </div>
+          </div>
+          <div class="event-item">
+            <div class="event-date">
+              <div class="event-day">20</div>
+              <div class="event-month">MAR</div>
+            </div>
+            <div class="event-content">
+              <div class="event-title">Payroll Processing</div>
+              <div class="event-time">All Day</div>
+            </div>
+          </div>
+          <div class="event-item">
+            <div class="event-date">
+              <div class="event-day">25</div>
+              <div class="event-month">MAR</div>
+            </div>
+            <div class="event-content">
+              <div class="event-title">Quarterly Review Meeting</div>
+              <div class="event-time">2:00 PM - 4:00 PM</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

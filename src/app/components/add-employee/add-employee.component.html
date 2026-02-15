@@ -1,0 +1,260 @@
+<div class="add-employee-container">
+  <!-- Header Section -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <i class="bi bi-person-plus"></i>
+        Add New Employee
+      </h1>
+      <p class="page-subtitle">Fill in the employee details to add them to the system</p>
+    </div>
+    <button class="btn btn-back" routerLink="/employees/list">
+      <i class="bi bi-arrow-left"></i>
+      Back to List
+    </button>
+  </div>
+
+  <!-- Employee Form -->
+  <form class="employee-form" [formGroup]="employeeForm" (ngSubmit)="onSubmit()">
+    <div class="form-sections">
+      <!-- Personal Information Section -->
+      <div class="form-section">
+        <div class="section-header">
+          <i class="bi bi-person-badge"></i>
+          <h3>Personal Information</h3>
+        </div>
+
+        <div class="form-grid">
+          <!-- Profile Picture -->
+          <!-- <div class="form-group full-width">
+            <label class="form-label">Profile Picture</label>
+            <div class="profile-upload">
+              <div class="profile-preview">
+                <img [src]="profilePreview || 'https://via.placeholder.com/150'" alt="Profile Preview" class="profile-image">
+                <div class="upload-overlay">
+                  <i class="bi bi-camera"></i>
+                  <span>Change Photo</span>
+                </div>
+              </div>
+              <input type="file" class="file-input" (change)="onFileSelected($event)" accept="image/*">
+            </div>
+          </div> -->
+
+          <div class="form-group full-width">
+            <div class="mb-3">
+              <label>Image</label>
+              <input type="text" formControlName="image" class="form-control" />
+            </div>
+            <div class="mb-3">
+              <label>Image view</label>
+              <img [src]="employeeForm.value.image" alt="" height="200px" width="300px">
+            </div>
+          </div>
+
+          <!-- Full Name -->
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            <input type="text" class="form-control" formControlName="name" placeholder="Enter full name">
+            <div class="error-message" *ngIf="employeeForm.get('name')?.invalid && employeeForm.get('name')?.touched">
+              Name is required
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="form-group">
+            <label class="form-label">Email Address *</label>
+            <input type="email" class="form-control" formControlName="email" placeholder="Enter email address">
+            <div class="error-message" *ngIf="employeeForm.get('email')?.invalid && employeeForm.get('email')?.touched">
+              Valid email is required
+            </div>
+          </div>
+
+          <!-- Phone -->
+          <div class="form-group">
+            <label class="form-label">Phone Number *</label>
+            <input type="tel" class="form-control" formControlName="phone" placeholder="Enter phone number">
+            <div class="error-message" *ngIf="employeeForm.get('phone')?.invalid && employeeForm.get('phone')?.touched">
+              Valid phone number is required
+            </div>
+          </div>
+
+          <!-- Date of Birth -->
+          <div class="form-group">
+            <label class="form-label">Date of Birth *</label>
+            <input type="date" class="form-control" formControlName="dateOfBirth" (change)="calculateAge()"
+              max="{{maxDate}}">
+            <div class="age-display" *ngIf="employeeForm.get('dateOfBirth')?.value">
+              Age: <strong>{{calculatedAge}}</strong> years
+            </div>
+            <div class="error-message"
+              *ngIf="employeeForm.get('dateOfBirth')?.invalid && employeeForm.get('dateOfBirth')?.touched">
+              Valid date of birth is required
+            </div>
+          </div>
+
+          <!-- Location -->
+          <div class="form-group">
+            <label class="form-label">Location *</label>
+            <input type="text" class="form-control" formControlName="location" placeholder="Enter city, country">
+            <div class="error-message"
+              *ngIf="employeeForm.get('location')?.invalid && employeeForm.get('location')?.touched">
+              Location is required
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Employment Information Section -->
+      <div class="form-section">
+        <div class="section-header">
+          <i class="bi bi-briefcase"></i>
+          <h3>Employment Information</h3>
+        </div>
+
+        <div class="form-grid">
+          <!-- Designation -->
+          <div class="form-group">
+            <label class="form-label">Designation *</label>
+            <input type="text" class="form-control" formControlName="designation" placeholder="Enter job title">
+            <div class="error-message"
+              *ngIf="employeeForm.get('designation')?.invalid && employeeForm.get('designation')?.touched">
+              Designation is required
+            </div>
+          </div>
+
+          <!-- Department -->
+          <div class="form-group">
+            <label class="form-label">Department *</label>
+            <select class="form-control" formControlName="department">
+              <option value="">Select Department</option>
+              <option value="Engineering">Engineering</option>
+              <option value="Sales">Sales</option>
+              <option value="Marketing">Marketing</option>
+              <option value="HR">Human Resources</option>
+              <option value="Finance">Finance</option>
+              <option value="Design">Design</option>
+              <option value="Operations">Operations</option>
+              <option value="Support">Customer Support</option>
+            </select>
+            <div class="error-message"
+              *ngIf="employeeForm.get('department')?.invalid && employeeForm.get('department')?.touched">
+              Department is required
+            </div>
+          </div>
+
+          <!-- Joining Date -->
+          <div class="form-group">
+            <label class="form-label">Joining Date *</label>
+            <input type="date" class="form-control" formControlName="joiningDate" max="{{maxDate}}">
+            <div class="error-message"
+              *ngIf="employeeForm.get('joiningDate')?.invalid && employeeForm.get('joiningDate')?.touched">
+              Valid joining date is required
+            </div>
+          </div>
+
+          <!-- Employee ID -->
+
+          <!-- <div class="form-group">
+            <label class="form-label">Employee ID</label>
+            <input type="text" class="form-control" formControlName="employeeId" placeholder="Auto-generated" readonly>
+            <small class="form-hint">Employee ID will be auto-generated</small>
+          </div> -->
+
+          <!-- Status -->
+          <div class="form-group">
+            <label class="form-label">Employment Status *</label>
+            <select class="form-control" formControlName="status">
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+              <option value="Probation">Probation</option>
+            </select>
+          </div>
+
+          <!-- Salary -->
+          <div class="form-group">
+            <label class="form-label">Salary</label>
+            <div class="input-group">
+              <input type="number" class="form-control" formControlName="salary" placeholder="Enter annual salary">
+              <span class="input-group-text">$</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Additional Information Section -->
+      <div class="form-section">
+        <div class="section-header">
+          <i class="bi bi-info-circle"></i>
+          <h3>Additional Information</h3>
+        </div>
+
+        <div class="form-grid">
+          <!-- Emergency Contact -->
+          <div class="form-group">
+            <label class="form-label">Emergency Contact</label>
+            <input type="text" class="form-control" formControlName="emergencyContact"
+              placeholder="Emergency contact name">
+          </div>
+
+          <!-- Emergency Phone -->
+          <div class="form-group">
+            <label class="form-label">Emergency Phone</label>
+            <input type="tel" class="form-control" formControlName="emergencyPhone"
+              placeholder="Emergency contact phone">
+          </div>
+
+          <!-- Work Type -->
+          <div class="form-group">
+            <label class="form-label">Work Type</label>
+            <select class="form-control" formControlName="workType">
+              <option value="Full-time">Full-time</option>
+              <option value="Part-time">Part-time</option>
+              <option value="Contract">Contract</option>
+              <option value="Remote">Remote</option>
+              <option value="Hybrid">Hybrid</option>
+            </select>
+          </div>
+
+          <!-- Reporting Manager -->
+          <div class="form-group">
+            <label class="form-label">Reporting Manager</label>
+            <select class="form-control" formControlName="reportingManager">
+              <option value="">Select Manager</option>
+              <option value="Sarah Johnson">Sarah Johnson - HR Manager</option>
+              <option value="Michael Chen">Michael Chen - Engineering Lead</option>
+              <option value="Robert Wilson">Robert Wilson - Sales Director</option>
+            </select>
+          </div>
+
+          <!-- Notes -->
+          <div class="form-group full-width">
+            <label class="form-label">Additional Notes</label>
+            <textarea class="form-control" formControlName="notes" rows="4"
+              placeholder="Any additional information..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Actions -->
+    <div class="form-actions">
+      <button type="button" class="btn btn-outline" (click)="onCancel()">
+        <i class="bi bi-x-circle"></i>
+        Cancel
+      </button>
+      <button type="reset" class="btn btn-secondary">
+        <i class="bi bi-arrow-clockwise"></i>
+        Reset Form
+      </button>
+      <!-- <button type="submit" class="btn btn-primary" [disabled]="employeeForm.invalid">
+        <i class="bi bi-person-check"></i>
+        Add Employee
+      </button> -->
+      <button type="submit" class="btn btn-primary" [disabled]="employeeForm.invalid">
+        <i class="bi" [ngClass]="employeeForm.value.id ? 'bi-pencil-square' : 'bi-person-check'"></i>
+
+        {{ id ? 'Update Employee' : 'Add Employee' }}
+      </button>
+    </div>
+  </form>
+</div>
